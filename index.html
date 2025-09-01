@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aashriii &lt;3</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff0f6;
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .envelope {
+      width: 400px;
+      height: 240px;
+      background: #ff4d6d;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.6s ease;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    .envelope:before, .envelope:after {
+      content: '';
+      position: absolute;
+      border-style: solid;
+    }
+    .envelope:before {
+      top: 0;
+      left: 0;
+      border-width: 0 200px 120px 200px;
+      border-color: transparent transparent #ff8095 transparent;
+    }
+    .envelope:after {
+      bottom: 0;
+      left: 0;
+      border-width: 120px 200px 0 200px;
+      border-color: #ff8095 transparent transparent transparent;
+    }
+
+    .card {
+      width: 360px;
+      height: 200px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      color: #d6336c;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: all 0.6s ease;
+      z-index: 2;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="envelope" id="envelope"></div>
+  <div class="card" id="card">Aashriii &lt;3</div>
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const card = document.getElementById('card');
+    const confetti = document.getElementById('confetti');
+    const ctx = confetti.getContext('2d');
+    confetti.width = window.innerWidth;
+    confetti.height = window.innerHeight;
+
+    let pieces = [];
+    const colors = ['#ff4d6d', '#ff85a1', '#d6336c', '#fcc2d7', '#fff'];
+
+    function ConfettiHeart() {
+      this.x = Math.random() * confetti.width;
+      this.y = Math.random() * confetti.height - confetti.height;
+      this.size = Math.random() * 24 + 12;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+      this.speed = Math.random() * 4 + 2;
+    }
+
+    ConfettiHeart.prototype.update = function() {
+      this.y += this.speed;
+      if (this.y > confetti.height) {
+        this.y = -10;
+        this.x = Math.random() * confetti.width;
+      }
+    };
+
+    ConfettiHeart.prototype.draw = function() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-this.size/2, -this.size/2, -this.size, this.size/3, 0, this.size);
+      ctx.bezierCurveTo(this.size, this.size/3, this.size/2, -this.size/2, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    function initConfetti() {
+      pieces = [];
+      for (let i = 0; i < 150; i++) {
+        pieces.push(new ConfettiHeart());
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confetti.width, confetti.height);
+      pieces.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    envelope.addEventListener('click', () => {
+      envelope.style.transform = "scale(0)";
+      card.style.transform = "translate(-50%, -50%) scale(1)";
+      card.style.opacity = "1";
+      initConfetti();
+      animateConfetti();
+
+      setTimeout(() => {
+        card.textContent = "Pandhiii 😙";
+      }, 2500);
+    });
+
+    window.addEventListener("resize", () => {
+      confetti.width = window.innerWidth;
+      confetti.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
